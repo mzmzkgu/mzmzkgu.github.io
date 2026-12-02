@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""모든 글(_posts/*.md)이 '3줄 요약' 규칙을 지키는지 검사한다.
+"""모든 글(_posts/*.md)이 맨 위 요약 박스 규칙을 지키는지 검사한다.
 공부요약(categories: [study]) 글은 '출처' 형식도 함께 검사한다.
 
 규칙
   1. 도입 문단 바로 다음에 <div class="tldr" markdown="1"> 블록이 있다.
-     (공부요약 글처럼 본문이 3줄 요약으로 바로 시작하는 것도 허용한다.)
-  2. 블록 안에 '## 3줄 요약' 제목과 번호 목록 3개가 있다.
-  3. 각 줄은 폰(360px)에서 한 줄에 들어가도록 짧다. (한글 1글자 = 1.0 기준 15.5 이하)
+     (공부요약 글처럼 본문이 요약 박스로 바로 시작하는 것도 허용한다.)
+  2. 박스 제목은 두 가지 중 하나다.
+     - '## 3줄 요약' : 번호 목록이 정확히 3개이고, 각 줄은 폰(360px)에서 한 줄에 들어가도록
+       짧다. (한글 1글자 = 1.0 기준 15.5 이하)
+     - '## 정리하면' : 공부요약(study) 글 전용. 사용자가 블로그에 쓴 '정리하면,' 줄을 그대로 옮긴
+       번호 목록이 2~7개 있다. 줄 길이 제한은 없다. 이 경우 글 아래쪽에 '정리하면,' 문단을
+       또 두지 않는다. (박스로 옮겼으니 중복)
 
 사용법:  python3 tools/check_tldr.py          # 전체 글 검사
          python3 tools/check_tldr.py 글.md   # 특정 글만 검사
@@ -76,16 +80,25 @@ def check(path):
         intro, rest = m2.group(1), m2.group(2)
         if '\n' in intro:
             errs.append('도입 부분이 한 문단이 아닙니다 (도입 문단 뒤에 빈 줄이 필요)')
-    t = re.match(r'<div class="tldr" markdown="1">\n\n## 3줄 요약\n\n(.*?)\n</div>', rest, re.S)
+    t = re.match(r'<div class="tldr" markdown="1">\n\n## (3줄 요약|정리하면)\n\n(.*?)\n</div>', rest, re.S)
     if not t:
-        return errs + ['도입 문단 바로 다음에 3줄 요약 블록이 없습니다']
-    items = re.findall(r'^\d+\. (.+)$', t.group(1), re.M)
-    if len(items) != 3:
-        errs.append(f'요약 줄이 {len(items)}개입니다 (정확히 3개)')
-    for i, it in enumerate(items, 1):
-        w = units(it)
-        if w > LIMIT:
-            errs.append(f'{i}번 줄이 너무 깁니다 ({w:.1f} > {LIMIT}): {it}')
+        return errs + ['도입 문단 바로 다음에 요약 박스(## 3줄 요약 또는 ## 정리하면)가 없습니다']
+    kind = t.group(1)
+    items = re.findall(r'^\d+\. (.+)$', t.group(2), re.M)
+    if kind == '3줄 요약':
+        if len(items) != 3:
+            errs.append(f'요약 줄이 {len(items)}개입니다 (정확히 3개)')
+        for i, it in enumerate(items, 1):
+            w = units(it)
+            if w > LIMIT:
+                errs.append(f'{i}번 줄이 너무 깁니다 ({w:.1f} > {LIMIT}): {it}')
+    else:
+        if not re.search(r'^categories:\s*\[study\]', s, re.M):
+            errs.append('"## 정리하면" 박스는 공부요약(study) 글에서만 씁니다')
+        if not 2 <= len(items) <= 7:
+            errs.append(f'정리하면 줄이 {len(items)}개입니다 (2~7개)')
+        if re.search(r'^정리하면,\s*$', rest[t.end():], re.M):
+            errs.append('"정리하면," 문단이 글 아래에 또 있습니다 (맨 위 박스로 옮겼으니 지웁니다)')
     return errs
 
 
