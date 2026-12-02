@@ -8,11 +8,10 @@ tags: [앤트로픽, 클로드, 메르의블로그]
 
 <div class="tldr" markdown="1">
 
-## 3줄 요약
+## 정리하면
 
-1. 1년간 락업 해제 물량 쌓임
-2. 공모물량은 총 물량의 20%
-3. 상장 첫해 평균 수익률 4%
+1. 1년간은 <span class="red">락업 해제 물량</span> 쌓여있음(가격 상승 제한)
+2. 상장 당일은 많이 올라도 연평균으로 평균 4% 수렴
 
 </div>
 
@@ -34,11 +33,6 @@ tags: [앤트로픽, 클로드, 메르의블로그]
 - *단기간 오르고 이후 조정으로 4% 수준 마무리 된다는
 
 <hr>
-
-정리하면,
-
-- <span class="green">1년간은</span> <span class="red">락업 해제 물량</span> <span class="green">쌓여있음(가격 상승 제한)</span>
-- <span class="green">상장 당일은 많이 올라도 연평균으로 평균 4% 수렴</span>
 
 ![앤트로픽(NASDAQ: ANT) 상장일 주가 차트. 97.17달러(+14.17, +17.07%), 전일 종가 83.00](/assets/images/anthropic-ipo/ant-stock-ipo-day.jpg)
 {: .phone}
