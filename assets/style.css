@@ -464,6 +464,10 @@ article h1 { font-size: 22px; line-height: 1.5; margin-bottom: 8px; }
 .mk-vnum { text-align: center; line-height: 1.1; }
 .mk-vnum b { display: block; font-size: 30px; font-weight: 800; letter-spacing: -.04em; }
 .mk-vnum span { display: inline-block; margin-top: 4px; font-size: 12.5px; font-weight: 700; color: #4f5bd5; background: #eef0ff; border-radius: 99px; padding: 1px 10px; }
+.mk-vnum .mk-chg { display: block; margin-top: 6px; font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--muted); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.mk-vnum .mk-chg.hot { display: inline-block; color: #e5334a; background: #ffeceb; border-radius: 99px; padding: 1px 10px; font-weight: 800; }
+.mk-tile.hot .mk-vnum b { color: #e5334a; }
+.mk-row b.hot { color: #e5334a; }
 
 .mk-foot { font-size: 11.5px; color: var(--muted); line-height: 1.8; margin: 14px 0 8px; text-align: center; }
 .mk-foot span { display: block; white-space: nowrap; }

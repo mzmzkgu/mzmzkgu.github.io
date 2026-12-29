@@ -89,8 +89,8 @@ description: 공포탐욕지수, VIX, 나스닥, 미국채, 달러, 금, 비트�
     if (man >= 10000) { eok += 1; man = 0; }
     return eok + '억' + (man ? ' ' + fmt(man, 0) + '만' : '');
   }
-  function row(label, value, neg) {
-    return '<div class="mk-row"><span>' + label + '</span><b' + (neg ? ' class="neg"' : '') + '>' + value + '</b></div>';
+  function row(label, value, neg, hot) {
+    return '<div class="mk-row"><span>' + label + '</span><b' + (hot ? ' class="hot"' : neg ? ' class="neg"' : '') + '>' + value + '</b></div>';
   }
   function tone(a) { return TONE[a.signal] ? a.signal : 'off'; }
 
@@ -170,15 +170,22 @@ description: 공포탐욕지수, VIX, 나스닥, 미국채, 달러, 금, 비트�
       '<div class="mk-ends"><span>공포</span><span>탐욕</span></div></div>';
   }
   // VIX
+  var VIX_HOT = 5;   // 하루 만에 이 값(%) 이상 오르면 빨간색
   function vixTile(a) {
     var v = a.vix, st = a.vix_state || '';
+    var ch = a.change_pct, hasCh = ch != null && !isNaN(ch), hot = hasCh && ch >= VIX_HOT;
+    var chTxt = hasCh ? (ch > 0 ? '▲ ' : ch < 0 ? '▼ ' : '') + (ch > 0 ? '+' : '') + fmt(ch, 2) + '%' : '';
     SHEET.vix = '<div class="mk-sh-head"><span class="mk-ic">' + svg('vix') + '</span><h2>VIX 변동성지수</h2><span class="mk-pill off">' + st + '</span></div>' +
-      '<div class="mk-rows">' + row('현재', fmt(v, 2)) + row('1년 최고', fmt(a.high_365d, 2)) + row('1년 최저', fmt(a.low_365d, 2)) + '</div>' +
-      ruleHtml('보는 법', ['20 미만 안정 · 20~30 불안', '30 이상 공포', '참고용이라 매매 신호는 없어요']);
-    return '<div class="mk-tile mk-wide">' +
+      '<div class="mk-rows">' + row('현재', fmt(v, 2)) +
+      (hasCh ? row('전일 대비', pct(ch, 2), false, hot) : '') +
+      (a.prev_close != null ? row('전일 종가', fmt(a.prev_close, 2)) : '') +
+      row('1년 최고', fmt(a.high_365d, 2)) + row('1년 최저', fmt(a.low_365d, 2)) + '</div>' +
+      ruleHtml('보는 법', ['20 미만 안정 · 20~30 불안', '30 이상 공포', '하루 만에 ' + VIX_HOT + '% 이상 오르면 빨간색', '참고용이라 매매 신호는 없어요']);
+    return '<div class="mk-tile mk-wide' + (hot ? ' hot' : '') + '">' +
       '<a class="mk-go" href="' + LINKS.vix + '" target="_blank" rel="noopener noreferrer" aria-label="VIX 시세 보기"></a>' +
       '<div class="mk-tt"><span class="mk-nm">VIX 변동성</span><button class="mk-i" type="button" data-k="vix" aria-label="VIX 자세히">i</button></div>' +
-      '<div class="mk-vix"><span class="mk-ic big">' + svg('vix') + '</span><div class="mk-vnum"><b>' + fmt(v, 1) + '</b><span>' + st + '</span></div></div></div>';
+      '<div class="mk-vix"><span class="mk-ic big">' + svg('vix') + '</span><div class="mk-vnum"><b>' + fmt(v, 1) + '</b><span>' + st + '</span>' +
+      (hasCh ? '<em class="mk-chg' + (hot ? ' hot' : '') + '">전일비 ' + chTxt + '</em>' : '') + '</div></div></div>';
   }
 
   function updated(iso) {
